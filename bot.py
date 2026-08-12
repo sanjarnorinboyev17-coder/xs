@@ -12,6 +12,7 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text("Assalomu alaykum! Brief yuboring — kampaniya konsepti, copy va checklist yarataman.")
 
 async def generate(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text("Brief qabul qilindi, tayyorlayapman… ⏳")
     prompt = f"""Marketing brief uchun Uzbek tilida valid JSON qaytaring.
 Kalitlar: concept, variants (headline va body bo‘lgan 3 obyekt), checklist (array), image_prompt.
 Brief: {update.message.text}"""
@@ -21,6 +22,9 @@ Brief: {update.message.text}"""
         json={"model": MODEL, "response_format": {"type": "json_object"}, "messages": [{"role": "user", "content": prompt}]},
         timeout=60,
     )
+    if not response.ok:
+        await update.message.reply_text("AI servis vaqtincha javob bermadi. Keyinroq qayta urinib ko‘ring.")
+        return
     response.raise_for_status()
     campaign = json.loads(response.json()["choices"][0]["message"]["content"])
     variants = "\n".join(f"{i}. {v['headline']}\n{v['body']}" for i, v in enumerate(campaign["variants"], 1))
